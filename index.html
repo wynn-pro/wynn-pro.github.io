@@ -93,7 +93,7 @@
 
     /* ---------- Hero ---------- */
     .hero {
-      position: relative; overflow: hidden; display: flex; align-items: center; aspect-ratio: 1290 / 436; min-height: 280px;
+      position: relative; overflow: hidden; display: flex; align-items: center; aspect-ratio: 1290 / 290; min-height: 200px;
       border-radius: 38px; padding: 0 4.5%; background: linear-gradient(100deg, #b89ff6, #b49bf5 55%, #a98ff2);
     }
     .hero-art {
@@ -101,8 +101,8 @@
       -webkit-mask-image: linear-gradient(to right, transparent, #000 16%); mask-image: linear-gradient(to right, transparent, #000 16%);
     }
     .hero-copy { position: relative; }
-    .hero h1 { font-size: clamp(2.4rem, 6.4vw, 6.4rem); font-weight: 800; line-height: 1.02; max-width: 9.5ch; margin-bottom: 0.3em; }
-    .hero .btn { background: var(--blue); color: var(--white); border-radius: 999px; font-size: clamp(1.2rem, 2.5vw, 2.4rem); padding: 0.25em 2em; box-shadow: 0 5px 0 var(--ink); }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 4.4rem); font-weight: 800; line-height: 1.02; max-width: 9.5ch; margin-bottom: 0.25em; }
+    .hero .btn { background: var(--blue); color: var(--white); border-radius: 999px; font-size: clamp(1.1rem, 1.9vw, 1.8rem); padding: 0.25em 2em; box-shadow: 0 5px 0 var(--ink); }
 
     /* ---------- Popular games ---------- */
     .popular { padding: 14px 0 0; }
@@ -117,8 +117,25 @@
     .pop img { display: block; width: 100%; aspect-ratio: 312 / 255; object-fit: cover; }
     .pop span { display: block; padding: 8px 6px; }
 
+    /* ---------- All games: one big grid of small tiles ---------- */
+    .all-games { padding: 22px 0 0; }
+    .all-games h2 { font-size: clamp(1.7rem, 3.4vw, 3.2rem); font-weight: 800; margin-bottom: 6px; padding-left: 4px; }
+    .all-games h2 small { font-size: 0.5em; opacity: 0.6; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+    .tile {
+      display: block; overflow: hidden; border-radius: 16px; background: var(--white); border: 2px solid #eadfd3;
+      box-shadow: 0 3px 0 #eadfd3; color: var(--ink); text-decoration: none; text-align: center; transition: transform 0.15s;
+    }
+    .tile:hover, .tile:focus-visible { transform: translateY(-4px); border-color: #d5b8fc; }
+    .tile .pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #d9cafa; }
+    .tile .pic img, .tile .pic svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .tile span:last-child {
+      display: block; padding: 6px 6px 8px; font: 800 1rem/1.15 'Baloo 2', 'Noto Sans Thai', sans-serif;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
     /* Searching or picking a category shows only the matching games */
-    body.filtering .hero, body.filtering .popular, body.filtering #about, body.filtering #mission { display: none; }
+    body.filtering .all-games, body.filtering .hero, body.filtering .popular, body.filtering #about, body.filtering #mission { display: none; }
 
     /* ---------- Sections ---------- */
     section { padding: 70px 24px; }
@@ -418,7 +435,8 @@
       .hero-photo { max-width: 320px; margin: 0 auto; }
       .favourites { padding: 18px 14px; border-radius: 24px; }
       .hero { aspect-ratio: auto; flex-direction: column; padding: 0 16px 22px; text-align: center; border-radius: 26px; }
-      .hero-art { position: static; width: calc(100% + 32px); max-width: none; height: auto; margin-bottom: -8px; -webkit-mask-image: none; mask-image: none; }
+      .hero-art { position: static; width: calc(100% + 32px); max-width: none; height: 170px; object-fit: cover; margin-bottom: -4px; -webkit-mask-image: none; mask-image: none; }
+      .tiles { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
     }
   </style>
   </style>
@@ -533,6 +551,11 @@
           <a class="pop" href="cloud-racers-web/index.html"><img src="images/patch/cloud-racers.jpg" alt=""><span>Cloud Racers</span></a>
           <a class="pop" href="pet-pals-web/index.html"><img src="images/patch/pet-pals.jpg" alt=""><span>Pet Pals</span></a>
         </div>
+      </div>
+
+      <div class="all-games">
+        <h2><span class="t">All games</span> <small id="allCount"></small></h2>
+        <div class="tiles" id="allTiles"></div>
       </div>
 
   <section id="about">
@@ -3270,6 +3293,43 @@
   </script>
 
   <script>
+    // "All games" grid: one small tile per playable game, built from the Game Vault cards
+    (function () {
+      const grid = document.getElementById('allTiles');
+      const seen = new Set();
+      document.querySelectorAll('#games article.game').forEach((card) => {
+        const link = card.querySelector('a.btn-play');
+        if (!link || seen.has(link.getAttribute('href'))) return;
+        seen.add(link.getAttribute('href'));
+        const name = card.querySelector('h3').textContent.trim();
+        const tile = document.createElement('a');
+        tile.className = 'tile';
+        tile.href = link.getAttribute('href');
+        const pic = document.createElement('span');
+        pic.className = 'pic';
+        const img = card.querySelector('.game-art img.shot, .game-art img.cover');
+        const art = card.querySelector('.game-art svg');
+        if (img) {
+          const copy = new Image();
+          copy.src = img.getAttribute('src');
+          copy.alt = '';
+          copy.loading = 'lazy';
+          copy.onerror = () => { copy.remove(); if (art) pic.appendChild(art.cloneNode(true)); };
+          pic.appendChild(copy);
+        } else if (art) {
+          pic.appendChild(art.cloneNode(true));
+        }
+        const label = document.createElement('span');
+        label.textContent = name;
+        tile.title = name;
+        tile.append(pic, label);
+        grid.appendChild(tile);
+      });
+      document.getElementById('allCount').textContent = seen.size;
+    })();
+  </script>
+
+  <script>
     // Card size switch ("See lots" = compact grid) + "Just updated" strip
     (function () {
       const section = document.getElementById('games');
@@ -3313,7 +3373,7 @@
     // Language switch (English <-> Thai). Original English HTML is kept in data-en.
     const TH = {
       'Home': 'หน้าแรก', 'New Games': 'เกมใหม่', 'Puzzle': 'ปริศนา', 'Racing': 'แข่งรถ', 'Adventure': 'ผจญภัย', 'Two Players': 'สองผู้เล่น',
-      'Favourites': 'เกมโปรด', 'Ready, set, play!': 'พร้อม ระวัง เล่น!', 'Play now': 'เล่นเลย', 'Popular games': 'เกมยอดนิยม',
+      'Favourites': 'เกมโปรด', 'Ready, set, play!': 'พร้อม ระวัง เล่น!', 'Play now': 'เล่นเลย', 'Popular games': 'เกมยอดนิยม', 'All games': 'เกมทั้งหมด',
       '🆕 New Games': '🆕 เกมใหม่', 'Fresh out of the Play Patch.': 'เกมใหม่สดๆ จาก Play Patch',
       "The Hero's Story": 'เรื่องราวของฮีโร่', 'Every legend has a beginning.': 'ทุกตำนานมีจุดเริ่มต้น',
       'I am Wynn.': 'ฉันคือวินน์',
@@ -3350,7 +3410,7 @@
       return null;
     }
     const targets = document.querySelectorAll(
-      '.side-label, .fav-label, .hero h1, .hero .btn, .popular h2, .section-title, .section-sub, .about-text h3, .about-text p, ' +
+      '.side-label, .fav-label, .hero h1, .hero .btn, .popular h2, .all-games h2 > .t, .section-title, .section-sub, .about-text h3, .about-text p, ' +
       '.about-text .chip, .stat, .vault-nav .chip, .fresh-strip h3, .view-switch button, .group-title, .group-sub, .btn-play, .btn-locked, p.updated, footer p');
     function setLang(lang) {
       targets.forEach((el) => {
