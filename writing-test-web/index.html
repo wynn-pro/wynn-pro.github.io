@@ -1221,11 +1221,16 @@ const LB_HEADERS = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_K
 const LB_KEY = "writing-test-leaderboard";
 const lbSort = rows => rows.sort((a, b) => b.score - a.score || b.pct - a.pct || a.t - b.t);
 function lbLocal() { try { return JSON.parse(localStorage.getItem(LB_KEY)) || []; } catch (e) { return []; } }
+// one row per name (rows are sorted, so the first one is the best). Capitals and spaces don't matter.
+function lbBest(rows) {
+  const seen = new Set();
+  return rows.filter(r => { const k = String(r.name).trim().toLowerCase(); return !seen.has(k) && !!seen.add(k); }).slice(0, 10);
+}
 let lbCache = lbLocal();
 async function lbLoad() {
   if (!LB_PATH) return lbCache;
   try {
-    const r = await fetch(LB_PATH + "?select=name,score,pct,grade,t&order=score.desc,pct.desc,t.asc&limit=10", { headers: LB_HEADERS });
+    const r = await fetch(LB_PATH + "?select=name,score,pct,grade,t&order=score.desc,pct.desc,t.asc&limit=1000", { headers: LB_HEADERS });
     if (!r.ok) throw new Error(r.status);
     lbCache = lbSort((await r.json()).filter(x => x && typeof x.score === "number"));
   } catch (e) { /* offline: keep last list */ }
@@ -1233,6 +1238,7 @@ async function lbLoad() {
 }
 function lbDraw(list, rows, hi) {
   list.textContent = "";
+  rows = lbBest(rows);
   if (!rows.length) { list.append(el("li", "", "No scores yet — be the first!")); return; }
   const medal = ["🥇", "🥈", "🥉"];
   rows.forEach((r, i) => {
@@ -1251,7 +1257,7 @@ $("lbSave").onclick = async () => {
   save.lbName = name; persist();
   entry.name = name;
   $("lbForm").classList.add("hidden");
-  const local = lbSort(lbLocal().concat(entry)).slice(0, 10);
+  const local = lbSort(lbLocal().concat(entry)).slice(0, 200);
   try { localStorage.setItem(LB_KEY, JSON.stringify(local)); } catch (e) {}
   if (LB_PATH) {
     try { await fetch(LB_PATH, { method: "POST", headers: { ...LB_HEADERS, Prefer: "return=minimal" }, body: JSON.stringify(entry) }); } catch (e) {}

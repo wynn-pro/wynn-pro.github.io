@@ -112,7 +112,8 @@ function loadSave(n){try{const s=JSON.parse(localStorage.getItem('rm_s_'+n));ret
 let S=loadSave(name);
 function persist(){try{localStorage.setItem('rm_s_'+name,JSON.stringify(S));localStorage.setItem('rm_name',name)}catch(e){}}
 function getBoard(){try{return JSON.parse(localStorage.getItem('rm_board'))||[]}catch(e){return[]}}
-function addBoard(e){const b=getBoard();b.push(e);b.sort((a,c)=>c.score-a.score);try{localStorage.setItem('rm_board',JSON.stringify(b.slice(0,30)))}catch(_){}}
+function bestPerName(list){const seen=new Set();return list.filter(r=>{const k=String(r.n).trim().toLowerCase();return !seen.has(k)&&!!seen.add(k)}).slice(0,10)}
+function addBoard(e){const b=getBoard();b.push(e);b.sort((a,c)=>c.score-a.score);try{localStorage.setItem('rm_board',JSON.stringify(b.slice(0,200)))}catch(_){}}
 
 /* ---------- audio ---------- */
 let AC,muted=localStorage.getItem('rm_mute')==='1';
@@ -439,7 +440,7 @@ function show(s){const el=$('ui');el.classList.add('on');let h='';
  else if(s==='ach'){
   h=`<h2>🏅 ${T('ach')}</h2><div class="row" style="max-width:700px">`+ACH.map(([id,e])=>`<div class="card" style="opacity:${S.ach[id]?1:.45}">${e}<br>${T('a_'+id)}<br>${S.ach[id]?'✅':'+2💎'}</div>`).join('')+`</div><button class="btn" onclick="show('main')">${T('back')}</button>`}
  else if(s==='board'){const b=getBoard();
-  h=`<h2>📜 ${T('board')}</h2><table>`+(b.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${T(r.diff)}</td><td>${T('wave')} ${r.wave}</td><td><b>${r.score}</b></td></tr>`).join('')||'<tr><td>—</td></tr>')+`</table><button class="btn" onclick="show('main')">${T('back')}</button>`}
+  h=`<h2>📜 ${T('board')}</h2><table>`+(bestPerName(b).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${T(r.diff)}</td><td>${T('wave')} ${r.wave}</td><td><b>${r.score}</b></td></tr>`).join('')||'<tr><td>—</td></tr>')+`</table><button class="btn" onclick="show('main')">${T('back')}</button>`}
  else if(s==='online0'){
   h=`<h2>${netMode==='coop'?'🤝 '+T('coop'):'⚔️ '+T('pvp')}</h2><button class="btn" onclick="hostRoom(netMode)">🏠 ${T('host')}</button><div class="row"><input id="rc" maxlength="5" placeholder="${T('code')}" style="text-transform:uppercase"><button class="btn" onclick="joinRoom()">${T('join')}</button></div><button class="btn sm" onclick="show('main')">${T('back')}</button>`}
  else if(s==='online'){

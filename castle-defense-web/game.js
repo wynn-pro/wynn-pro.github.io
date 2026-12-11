@@ -2747,9 +2747,23 @@ let leaderboardNote = "Loading scores…";   // shown under the leaderboard, "" 
 let pendingScore = null;   // the finished game waiting for a name: {score, wave, level}
 let lastEntry = null;      // the entry just saved, so it can be highlighted
 
+// one row per name: keeps the first (highest) score of a list sorted from high to low.
+// Capital letters and extra spaces don't make a different name.
+function bestPerName(list) {
+  const seen = new Set();
+  return list.filter((entry) => {
+    const key = String(entry.name).trim().toLowerCase();
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  }).slice(0, LEADERBOARD_SIZE);
+}
+
 async function fetchOnlineScores() {
   const response = await fetch(
-    `${SCORES_URL}?select=name,score,wave,level&order=score.desc&limit=${LEADERBOARD_SIZE}`,
+    `${SCORES_URL}?select=name,score,wave,level&order=score.desc&limit=1000`,
     { headers: { apikey: SUPABASE_KEY } },
   );
   if (!response.ok) {
@@ -2782,7 +2796,7 @@ function saveLocalScore(entry) {
   const list = [...loadLocalScores(), entry];
   list.sort((a, b) => b.score - a.score);
   try {
-    localStorage.setItem("castleDefenseLeaderboard", JSON.stringify(list.slice(0, LEADERBOARD_SIZE)));
+    localStorage.setItem("castleDefenseLeaderboard", JSON.stringify(list.slice(0, 200)));
   } catch (error) {
     // private windows can block storage: the score just isn't kept in this browser
   }
@@ -2790,10 +2804,10 @@ function saveLocalScore(entry) {
 
 async function refreshLeaderboard() {
   try {
-    topScores = await fetchOnlineScores();
+    topScores = bestPerName(await fetchOnlineScores());
     leaderboardNote = topScores.length ? "" : "No scores yet. Be the first!";
   } catch (error) {
-    topScores = loadLocalScores();
+    topScores = bestPerName(loadLocalScores());
     leaderboardNote = "Offline: showing scores from this computer";
   }
   showLeaderboard();
