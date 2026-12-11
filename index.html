@@ -123,19 +123,21 @@
     .all-games h2 small { font-size: 0.5em; opacity: 0.6; }
     .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
     .tile {
-      display: block; overflow: hidden; border-radius: 16px; background: var(--white); border: 2px solid #eadfd3;
+      position: relative; display: block; overflow: hidden; border-radius: 16px; background: var(--white); border: 2px solid #eadfd3;
       box-shadow: 0 3px 0 #eadfd3; color: var(--ink); text-decoration: none; text-align: center; transition: transform 0.15s;
     }
     .tile:hover, .tile:focus-visible { transform: translateY(-4px); border-color: #d5b8fc; }
     .tile .pic { display: block; aspect-ratio: 320 / 190; overflow: hidden; background: #d9cafa; }
     .tile .pic img, .tile .pic svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .tile span:last-child {
+    .tile > a { display: block; color: inherit; text-decoration: none; }
+    .tile .like-btn { top: 6px; right: 6px; padding: 3px 7px; font-size: 0.8rem; }
+    .tile > a > span:last-child {
       display: block; padding: 6px 6px 8px; font: 800 1rem/1.15 'Baloo 2', 'Noto Sans Thai', sans-serif;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     /* Searching or picking a category shows only the matching games */
-    body.filtering .all-games, body.filtering .hero, body.filtering .popular, body.filtering #about, body.filtering #mission { display: none; }
+    body.filtering .hero, body.filtering .popular, body.filtering #about, body.filtering #mission { display: none; }
 
     /* ---------- Sections ---------- */
     section { padding: 70px 24px; }
@@ -257,6 +259,7 @@
     .vault-nav .chip { text-decoration: none; font-family: 'Fredoka', sans-serif; transition: transform 0.15s; }
     .vault-nav .chip:hover { background: var(--blue); color: var(--white); transform: translateY(-2px); }
 
+    .all-games .search-msg { text-align: left; margin: 0 0 10px 4px; min-height: 0; }
     .search-msg { text-align: center; font-weight: 800; margin: -6px 0 22px; min-height: 1.4em; }
     .no-games { text-align: center; font-size: 1.3rem; font-weight: 800; padding: 40px 0; }
 
@@ -555,6 +558,8 @@
 
       <div class="all-games">
         <h2><span class="t">All games</span> <small id="allCount"></small></h2>
+        <p class="search-msg" id="gameSearchMsg" aria-live="polite"></p>
+        <p class="no-games" id="noGames" hidden>🐉 No games found. Try another word!</p>
         <div class="tiles" id="allTiles"></div>
       </div>
 
@@ -595,37 +600,9 @@
     </div>
   </section>
 
-  <section id="games" class="compact">
+  <!-- Game list: hidden. The "All games" grid, search and categories are built from these cards. -->
+  <section id="games" hidden>
     <div class="wrap">
-      <h2 class="section-title">The Game Vault</h2>
-      <p class="section-sub">Click a game to play it right now in your browser!</p>
-
-      <p class="search-msg" id="gameSearchMsg" aria-live="polite"></p>
-      <p class="no-games" id="noGames" hidden>🐉 No games found. Try another word!</p>
-
-      <div class="view-switch" role="group" aria-label="Card size">
-        <button type="button" data-view="compact" aria-pressed="true">▦ See lots</button>
-        <button type="button" data-view="big" aria-pressed="false">▢ Big cards</button>
-      </div>
-
-      <div class="fresh-strip" id="freshStrip" hidden>
-        <h3>⚡ Just updated</h3>
-        <div class="fresh-list" id="freshList"></div>
-      </div>
-
-      <div class="vault-nav">
-        <a class="chip" href="#favourites">⭐ Favourites</a>
-        <a class="chip" href="#new">🆕 New Games</a>
-        <a class="chip" href="#puzzle">🧩 Puzzle</a>
-        <a class="chip" href="#tv">📺 T.V</a>
-        <a class="chip" href="#adventure">🗺️ Adventure</a>
-        <a class="chip" href="#strategy">♟️ Strategy</a>
-        <a class="chip" href="#action">⚡ Action</a>
-        <a class="chip" href="#build">⛏️ Build &amp; Create</a>
-        <a class="chip" href="#multiplayer">🌐 Multiplayer</a>
-        <a class="chip" href="#soon">🔒 Coming Soon</a>
-      </div>
-
       <div class="group favourites" id="favourites">
         <h3 class="group-title">⭐ Wynn's Favourites</h3>
         <p class="group-sub">Start here! These are the ones I'm proudest of.</p>
@@ -3179,90 +3156,111 @@
   </script>
 
   <script>
-    // Like buttons: one per playable game, remembered in this browser
+    // "All games" grid: one small tile per playable game, built from the hidden game list.
+    // Search, sidebar categories and Favourites (hearts, remembered in this browser) filter the tiles.
     (function () {
-      let liked = {};
-      try { liked = JSON.parse(localStorage.getItem('likes') || '{}'); } catch (e) {}
-      const cards = [...document.querySelectorAll('article.game')].filter((c) => c.querySelector('a.btn-play'));
-      const render = (btn, on) => {
-        btn.classList.toggle('liked', on);
-        btn.setAttribute('aria-pressed', on);
-        btn.querySelector('.heart').textContent = on ? '❤️' : '🤍';
-        btn.querySelector('.count').textContent = on ? 'Liked' : 'Like';
-      };
-      cards.forEach((card) => {
-        const id = card.querySelector('a.btn-play').getAttribute('href');
-        const name = (card.querySelector('h3') || {}).textContent || 'game';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'like-btn';
-        btn.setAttribute('aria-label', 'Like ' + name.trim());
-        btn.innerHTML = '<span class="heart"></span><span class="count"></span>';
-        render(btn, !!liked[id]);
-        btn.addEventListener('click', () => {
-          const on = !liked[id];
-          if (on) liked[id] = 1; else delete liked[id];
-          try { localStorage.setItem('likes', JSON.stringify(liked)); } catch (e) {}
-          document.querySelectorAll('article.game').forEach((c) => {
-            const a = c.querySelector('a.btn-play');
-            if (a && a.getAttribute('href') === id) render(c.querySelector('.like-btn'), on);
-          });
-        });
-        card.querySelector('.game-art').appendChild(btn);
-      });
-    })();
-  </script>
-
-  <script>
-    // Search box, sidebar categories and Favourites: show only the matching games
-    (function () {
+      const grid = document.getElementById('allTiles');
       const input = document.getElementById('gameSearch');
       const clear = document.getElementById('gameSearchClear');
       const msg = document.getElementById('gameSearchMsg');
       const none = document.getElementById('noGames');
-      const nav = document.querySelector('.vault-nav');
-      const section = document.getElementById('games');
-      const groups = [...section.querySelectorAll('.group')];
       const buttons = [...document.querySelectorAll('[data-cat]')];
       const isTh = () => document.documentElement.lang === 'th';
       const RACING = ['cloud-racers-web', 'speedway-5-billion-web', 'redline-rush-web', 'follow-the-line-web'];
       let cat = 'home';
+      let liked = {};
+      try { liked = JSON.parse(localStorage.getItem('likes') || '{}'); } catch (e) {}
+
+      // Collect each game once, remembering every group it appears in
+      const games = new Map();
+      document.querySelectorAll('#games article.game').forEach((card) => {
+        const link = card.querySelector('a.btn-play');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        const group = card.closest('.group').id;
+        if (games.has(href)) games.get(href).groups.push(group);
+        else games.set(href, { href, card, groups: [group] });
+      });
+
+      const paint = (g) => {
+        const on = !!liked[g.href];
+        g.heart.classList.toggle('liked', on);
+        g.heart.setAttribute('aria-pressed', on);
+        g.heart.querySelector('.heart').textContent = on ? '❤️' : '🤍';
+      };
+
+      games.forEach((g) => {
+        const card = g.card;
+        const name = card.querySelector('h3').textContent.trim();
+        const badges = [...card.querySelectorAll('.badge')].map((b) => b.textContent).join(' ');
+        g.text = card.querySelector('.game-body').textContent.toLowerCase();
+        g.two = g.groups.includes('multiplayer') || /\b2[ -]?players?\b|two players/i.test(badges);
+
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        const a = document.createElement('a');
+        a.href = g.href;
+        a.title = name;
+        const pic = document.createElement('span');
+        pic.className = 'pic';
+        const img = card.querySelector('.game-art img.shot, .game-art img.cover');
+        const art = card.querySelector('.game-art svg');
+        if (img) {
+          const copy = new Image();
+          copy.src = img.getAttribute('src');
+          copy.alt = '';
+          copy.loading = 'lazy';
+          copy.onerror = () => { copy.remove(); if (art) pic.appendChild(art.cloneNode(true)); };
+          pic.appendChild(copy);
+        } else if (art) {
+          pic.appendChild(art.cloneNode(true));
+        }
+        const label = document.createElement('span');
+        label.textContent = name;
+        a.append(pic, label);
+
+        const heart = document.createElement('button');
+        heart.type = 'button';
+        heart.className = 'like-btn';
+        heart.setAttribute('aria-label', 'Like ' + name);
+        heart.innerHTML = '<span class="heart"></span>';
+        heart.addEventListener('click', () => {
+          if (liked[g.href]) delete liked[g.href]; else liked[g.href] = 1;
+          try { localStorage.setItem('likes', JSON.stringify(liked)); } catch (e) {}
+          paint(g);
+          if (cat === 'fav') run();
+        });
+        g.tile = tile;
+        g.heart = heart;
+        paint(g);
+        tile.append(a, heart);
+        grid.appendChild(tile);
+      });
+      document.getElementById('allCount').textContent = games.size;
 
       const inCategory = {
         home: () => true,
-        new: (card) => !!card.closest('#new'),
-        puzzle: (card) => !!card.closest('#puzzle'),
-        adventure: (card) => !!card.closest('#adventure'),
-        racing: (card, href) => RACING.includes(href.split('/')[0]),
-        two: (card) => !!card.closest('#multiplayer') ||
-          [...card.querySelectorAll('.badge')].some((b) => /\b2[ -]?players?\b|two players/i.test(b.textContent)),
-        fav: (card) => !!card.querySelector('.like-btn.liked'),
+        new: (g) => g.groups.includes('new'),
+        puzzle: (g) => g.groups.includes('puzzle'),
+        adventure: (g) => g.groups.includes('adventure'),
+        racing: (g) => RACING.includes(g.href.split('/')[0]),
+        two: (g) => g.two,
+        fav: (g) => !!liked[g.href],
       };
 
       function run() {
         const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
         const filtering = words.length > 0 || cat !== 'home';
-        const seen = new Set();   // some games live in two groups: show each once
         let found = 0;
-        groups.forEach((group) => {
-          let shown = 0;
-          group.querySelectorAll('article.game').forEach((card) => {
-            const text = card._text || (card._text = card.querySelector('.game-body').textContent.toLowerCase());
-            const link = card.querySelector('a.btn-play');
-            const href = link ? link.getAttribute('href') : '';
-            const ok = !filtering || (!!link && !seen.has(href) && inCategory[cat](card, href) && words.every((w) => text.includes(w)));
-            if (ok && filtering) { seen.add(href); found++; }
-            card.hidden = !ok;
-            if (ok) shown++;
-          });
-          group.hidden = shown === 0;
+        games.forEach((g) => {
+          const ok = inCategory[cat](g) && words.every((w) => g.text.includes(w));
+          g.tile.hidden = !ok;
+          if (ok) found++;
         });
         document.body.classList.toggle('filtering', filtering);
         buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === cat));
         clear.hidden = words.length === 0;
-        nav.hidden = filtering;
-        document.getElementById('freshStrip').hidden = filtering || !document.getElementById('freshList').children.length;
-        none.hidden = !filtering || found > 0;
+        none.hidden = found > 0;
         if (cat === 'fav' && !words.length) {
           none.textContent = isTh() ? '🤍 ยังไม่มีเกมโปรด กดหัวใจที่เกมที่ชอบ!' : '🤍 No favourites yet. Tap the heart on a game you like!';
         } else {
@@ -3286,86 +3284,8 @@
       input.addEventListener('input', () => { cat = 'home'; run(); window.scrollTo(0, 0); });
       input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; run(); } });
       clear.addEventListener('click', () => { input.value = ''; run(); input.focus(); });
-      section.addEventListener('click', (e) => { if (cat === 'fav' && e.target.closest('.like-btn')) setTimeout(run); });
       new MutationObserver(labels).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
       labels();
-    })();
-  </script>
-
-  <script>
-    // "All games" grid: one small tile per playable game, built from the Game Vault cards
-    (function () {
-      const grid = document.getElementById('allTiles');
-      const seen = new Set();
-      document.querySelectorAll('#games article.game').forEach((card) => {
-        const link = card.querySelector('a.btn-play');
-        if (!link || seen.has(link.getAttribute('href'))) return;
-        seen.add(link.getAttribute('href'));
-        const name = card.querySelector('h3').textContent.trim();
-        const tile = document.createElement('a');
-        tile.className = 'tile';
-        tile.href = link.getAttribute('href');
-        const pic = document.createElement('span');
-        pic.className = 'pic';
-        const img = card.querySelector('.game-art img.shot, .game-art img.cover');
-        const art = card.querySelector('.game-art svg');
-        if (img) {
-          const copy = new Image();
-          copy.src = img.getAttribute('src');
-          copy.alt = '';
-          copy.loading = 'lazy';
-          copy.onerror = () => { copy.remove(); if (art) pic.appendChild(art.cloneNode(true)); };
-          pic.appendChild(copy);
-        } else if (art) {
-          pic.appendChild(art.cloneNode(true));
-        }
-        const label = document.createElement('span');
-        label.textContent = name;
-        tile.title = name;
-        tile.append(pic, label);
-        grid.appendChild(tile);
-      });
-      document.getElementById('allCount').textContent = seen.size;
-    })();
-  </script>
-
-  <script>
-    // Card size switch ("See lots" = compact grid) + "Just updated" strip
-    (function () {
-      const section = document.getElementById('games');
-      const btns = section.querySelectorAll('.view-switch button');
-      const setView = (v) => {
-        section.classList.toggle('compact', v === 'compact');
-        btns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === v));
-        try { localStorage.setItem('view', v); } catch (e) {}
-      };
-      btns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
-      let v = 'compact';
-      try { v = localStorage.getItem('view') || 'compact'; } catch (e) {}
-      setView(v);
-
-      // Newest 8 games by their "Updated" date, each listed once
-      const seen = new Set();
-      const items = [];
-      section.querySelectorAll('article.game').forEach((card) => {
-        const a = card.querySelector('a.btn-play');
-        const t = card.querySelector('p.updated time');
-        if (!a || !t || seen.has(a.getAttribute('href'))) return;
-        seen.add(a.getAttribute('href'));
-        items.push({ href: a.getAttribute('href'), name: card.querySelector('h3').textContent.trim(), date: t.dateTime, label: t.textContent });
-      });
-      items.sort((x, y) => y.date.localeCompare(x.date));
-      const list = document.getElementById('freshList');
-      items.slice(0, 8).forEach((it) => {
-        const link = document.createElement('a');
-        link.href = it.href;
-        link.textContent = it.name + ' ';
-        const sm = document.createElement('small');
-        sm.textContent = it.label;
-        link.appendChild(sm);
-        list.appendChild(link);
-      });
-      document.getElementById('freshStrip').hidden = items.length === 0;
     })();
   </script>
 
@@ -3411,7 +3331,7 @@
     }
     const targets = document.querySelectorAll(
       '.side-label, .fav-label, .hero h1, .hero .btn, .popular h2, .all-games h2 > .t, .section-title, .section-sub, .about-text h3, .about-text p, ' +
-      '.about-text .chip, .stat, .vault-nav .chip, .fresh-strip h3, .view-switch button, .group-title, .group-sub, .btn-play, .btn-locked, p.updated, footer p');
+      '.about-text .chip, .stat, footer p');
     function setLang(lang) {
       targets.forEach((el) => {
         if (!el.dataset.en) el.dataset.en = el.innerHTML;
