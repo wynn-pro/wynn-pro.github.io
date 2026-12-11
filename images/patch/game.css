@@ -1,0 +1,23 @@
+/* Shared look for the four Play Patch games */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px;
+  background: #fdf6ec; color: #2e0a3d; font-family: 'Baloo 2', 'Fredoka', system-ui, sans-serif; text-align: center;
+}
+header { width: min(100%, 800px); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+header a { color: #2e0a3d; background: #d5c2f8; padding: 4px 14px; border-radius: 999px; text-decoration: none; font-weight: 800; white-space: nowrap; }
+h1 { font-size: clamp(1.3rem, 5vw, 2rem); }
+#score { font-weight: 800; font-size: 1.1rem; min-width: 80px; text-align: right; }
+.stage { position: relative; width: min(100%, 800px, 133vh); }
+canvas { width: 100%; aspect-ratio: 8 / 5; display: block; border-radius: 20px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.panel {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
+  padding: 16px; border-radius: 20px; background: rgba(46, 10, 61, 0.65); color: #fff;
+}
+.panel[hidden] { display: none; }
+.panel h2 { font-size: clamp(1.4rem, 5vw, 2.2rem); line-height: 1.1; }
+button {
+  font: 800 1.1rem 'Baloo 2', system-ui, sans-serif; padding: 8px 26px; border: 0; border-radius: 999px;
+  background: #4c0f9e; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #2e0a3d;
+}
+.help { font-weight: 700; opacity: 0.8; }
