@@ -1629,6 +1629,7 @@ function showResults() {
   for (const r of order) if (r.human && r.finished) {
     const best = save.best[def.key] || {};
     save.best[def.key] = { race: Math.min(best.race || Infinity, r.finishTime), lap: Math.min(best.lap || Infinity, r.bestLap || Infinity) };
+    WynnBoard.submit("speedway-" + def.key, r.finishTime * 1000);
   }
   writeSave();
   const table = $("res-table");

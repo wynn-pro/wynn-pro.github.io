@@ -23,6 +23,7 @@
   #msg{margin-top:6px;min-height:20px;color:var(--gold);font-weight:700;text-align:center;font-size:14px}
   #help{margin-top:6px;font-size:12px;opacity:.7;text-align:center}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <h1>⚔️ CASTLE DEFENSE</h1>
@@ -144,7 +145,7 @@ function endWave(){
   const bonus=20+S.wave*3+mine;S.gold+=bonus;
   say('Wave '+S.wave+' cleared! +'+bonus+' gold'+(mine?' (mines +'+mine+')':''));
   beep(660,.15,'triangle');
-  if(S.wave>=MAXW){S.state='won';say('🏆 VICTORY! The castle stands. Press R to play again.');}
+  if(S.wave>=MAXW){S.state='won';say('🏆 VICTORY! The castle stands. Press R to play again.');WynnBoard.submit('castle-defense-medieval',S.wave);}
 }
 
 /* ---------- combat ---------- */
@@ -223,7 +224,7 @@ function update(dt){
   for(const b of S.bolts)b.t-=dt;S.bolts=S.bolts.filter(b=>b.t>0);
   for(const q of S.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t-=dt;}S.parts=S.parts.filter(q=>q.t>0);
   // end conditions
-  if(S.lives<=0&&S.state!=='lost'){S.lives=0;S.state='lost';S.active=false;say('💀 The castle has fallen. Press R to try again.');}
+  if(S.lives<=0&&S.state!=='lost'){S.lives=0;S.state='lost';S.active=false;say('💀 The castle has fallen. Press R to try again.');WynnBoard.submit('castle-defense-medieval',S.wave);}
   else if(S.active&&!S.spawnQ.length&&!S.enemies.length&&S.state==='run')endWave();
 }
 

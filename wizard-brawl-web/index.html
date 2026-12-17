@@ -70,6 +70,7 @@ input[type=text],select{background:#fff;color:var(--ink);border:3px solid #c9b3f
 #result .tbl div{display:flex;justify-content:space-between;padding:3px 8px;border-radius:8px}
 #result .tbl div.me{background:rgba(255,210,63,.25)}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div class="scr" id="sMenu">
@@ -778,6 +779,7 @@ function onEnd(m){
   if(!V||V.over)return;V.over=true;V.cd=0;keys.clear();mouse.down=false;
   const winId=num(m.w,-1);const stats={};(m.stats||[]).forEach(s=>stats[s[0]]=s);
   const mine=stats[me]||[me,0,0];const won=winId===me;
+  WynnBoard.submit('wizard-brawl',num(mine[1],0)*100+(won?500:0));
   const wr=V.roster[winId];
   $('#resTitle').textContent=won?t('youwin'):t('youlose');
   $('#resSub').textContent=(m.timeup?t('timeup')+' ':'')+(wr?wr.name+' '+t('wins'):'');

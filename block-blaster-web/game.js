@@ -497,6 +497,7 @@ function finishLevel() {
   save.best[n] = Math.max(save.best[n] || 0, G.score);
   save.unlocked = Math.max(save.unlocked, Math.min(n + 1, LEVEL_COUNT - 1));
   writeSave();
+  WynnBoard.submit("block-blaster", save.best.reduce((a, b) => a + (b || 0), 0));
   if (n === LEVEL_COUNT - 1) {
     const total = save.stars.reduce((a, b) => a + b, 0);
     $("end-text").innerHTML = `You blasted <b>The Mothercube</b> and saved Blip's world!<br>

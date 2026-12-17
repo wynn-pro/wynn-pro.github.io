@@ -477,6 +477,7 @@ function showEnd(win,res,wave){
  if(!playing||screen==='sEnd')return;screen='sEnd';if(document.pointerLockElement)document.exitPointerLock();
  $('#sDead').classList.remove('on');$('#sShop').classList.remove('on');
  const me=res.find(r=>r[0]===myId),gain=(me?me[4]:0)+(win?50:0)+wave*2;
+ WynnBoard.submit('throne-forsaken',wave);
  const old=rankOf(prof.xp);prof.xp+=gain;saveProf();
  $('#endTitle').textContent=tr(win?'victory':'defeat');$('#endTitle').style.color=win?'#ffd54f':'#ff7d6a';
  $('#endSub').textContent=`${tr('wave')} ${wave} · +${gain} XP`+(rankOf(prof.xp)>old?' · '+tr('rank')+' '+rankOf(prof.xp)+'!':'');

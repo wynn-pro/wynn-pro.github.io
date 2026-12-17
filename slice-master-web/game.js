@@ -519,6 +519,7 @@ function finishRound() {
     const record = score > save.blitz;
     if (record) { save.blitz = score; writeSave(); }
     sfx.win();
+    WynnBoard.submit("slice-master", score);
     showResult("BLITZ<span>OVER</span>",
       `You scored <b>${score}</b> points.` + (record ? " That's a new best!" : ` Your best is ${save.blitz}.`),
       chips, "Play again", () => startRound("blitz", 0));

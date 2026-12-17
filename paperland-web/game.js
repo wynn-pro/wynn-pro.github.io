@@ -893,6 +893,7 @@ function showWin() {
   tone(1047, 0.4, "triangle", 0.12, null, 0.45);
   save();
   show("win-screen");
+  WynnBoard.submit("paperland", day);
 }
 
 $("play-continue").addEventListener("click", () => { const s = loadSave(); if (s) startSaved(s); });

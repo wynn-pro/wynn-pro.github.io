@@ -52,6 +52,7 @@ run({
     if (dist >= FINISH) {
       const score = Math.max(0, Math.round(1000 - time * 10)) + stars * 20;
       end('You made it! 🏰', `${time.toFixed(1)} seconds · ⭐ ${stars} · Score ${score} · Best ${best('cloudRacersBest', score)}`);
+      WynnBoard.submit('cloud-racers', score);
     }
   },
   draw() {

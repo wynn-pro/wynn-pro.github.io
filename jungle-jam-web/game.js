@@ -212,6 +212,10 @@ function winLevel() {
   save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, levelIndex + 2));
   writeSave();
   sfx.win();
+  // levels solved in par count most, then levels solved at all
+  const solved = LEVELS.filter((l, i) => save.best[i] !== undefined);
+  const perfect = LEVELS.filter((l, i) => save.best[i] !== undefined && save.best[i] <= l.par).length;
+  WynnBoard.submit("jungle-jam", solved.length * 10 + perfect * 5);
 }
 
 function showClear() {

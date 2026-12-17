@@ -106,6 +106,7 @@
     .thumb { font-size: 2.4rem; }
   }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 
@@ -951,6 +952,7 @@ function finish() {
   if (save.best[id] != null) document.querySelectorAll('.card[data-id="' + id + '"] .meta')
     .forEach((m) => (m.textContent = '⭐'.repeat(current.diff) + ' · 🏆 ' + fmt(save.best[id])));
   sfx(state.win ? 'win' : 'over');
+  WynnBoard.submit('mega-mania', save.xp);
   if (levelOf(save.xp) > lvBefore) setTimeout(() => toast('🎉 Level up! You are now level ' + levelOf(save.xp)), 400);
 }
 function loop(now) {

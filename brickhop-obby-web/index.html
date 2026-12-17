@@ -47,6 +47,7 @@
   #jumpBtn { position: fixed; right: 26px; bottom: 34px; width: 96px; height: 96px; border-radius: 50%; display: none; z-index: 5;
     background: rgba(76,217,100,.75); border: 4px solid #fff; color: #08321a; font: 700 22px 'Fredoka', sans-serif; }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div id="hud">
@@ -586,6 +587,7 @@ function win() {
   const best = getBest();
   const isBest = !best || runTime < best;
   if (isBest) setBest(runTime);
+  WynnBoard.submit('brickhop-obby', runTime * 1000);
   $('winStats').innerHTML = `⏱ Time: <b>${fmt(runTime)}</b>${isBest ? ' ⭐ NEW BEST!' : ''}<br>🪙 Coins: <b>${coinCount}/${coins.length}</b><br>💀 Falls: <b>${deaths}</b>`;
   showBest();
   toast('🏆 FINISH! 🏆', 2);

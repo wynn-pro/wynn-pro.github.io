@@ -1227,6 +1227,7 @@ function gameOver(reason) {
     (isBest ? "<br>🏆 <b>New best score!</b>" : "");
   SFX.lose();
   showScreen("over-screen");
+  WynnBoard.submit("star-snackers", G.score);
 }
 function winGame() {
   state = "win";
@@ -1236,6 +1237,7 @@ function winGame() {
     left in the jar!<br>Final score: <b>${G.score.toLocaleString()}</b>` + (isBest ? "<br>🏆 <b>New best score!</b>" : "");
   SFX.win();
   showScreen("win-screen");
+  WynnBoard.submit("star-snackers", G.score);
 }
 
 $("btn-play").onclick = startGame;

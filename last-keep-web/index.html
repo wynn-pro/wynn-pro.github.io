@@ -46,6 +46,7 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:10px;
 .hint{color:var(--mute);font-size:12px}
 @media(max-width:600px){#app{padding:6px 8px 12px}.meter{width:70px}.tb{min-width:74px}}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div id="app">
@@ -461,6 +462,7 @@ function win(){
   if(G.mi===0)unlock('meadow');
   if(MAPS.every((m,i)=>S.stars[i]>0))unlock('all');
   save();
+  WynnBoard.submit('last-keep',S.stars.reduce((a,b)=>a+(b||0),0));
   showOverlay(`<div class="card"><h2>Victory — ${G.m.n}</h2><p class="stars" style="font-size:28px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p>
    <p>The keep still stands. Enemies defeated overall: ${S.kills}.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="oNext">Map select</button><button id="oRetry">Play again</button></div></div>`);

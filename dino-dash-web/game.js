@@ -53,6 +53,7 @@ run({
         if (!t.got && Math.hypot(t.x - X, t.y - (y - 50)) < 52) { t.got = true; stars++; }
       } else if (Math.abs(t.x - X) < 38 && y > GROUND - t.h + 8) {
         end('Ouch! A cactus!', `Score ${score} · Best ${best('dinoDashBest', score)}`);
+        WynnBoard.submit('dino-dash', score);
       }
     }
     things = things.filter((t) => t.x > -60 && !t.got);

@@ -778,6 +778,7 @@ function newGame() {
 
 function gameOver() {
   setState("over");
+  WynnBoard.submit("hedgehog-hustle", score);
   $("over-text").textContent = `You scored ${score} points and reached garden ${level + 1}. Your best is ${best}.`;
 }
 

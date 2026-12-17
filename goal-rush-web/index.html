@@ -72,6 +72,7 @@
     border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.45); transition: all .35s; z-index: 20; pointer-events: none; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <canvas id="c" width="1280" height="760"></canvas>
@@ -1041,6 +1042,7 @@ function showResults() {
   let title;
   if (a === b) title = "🤝 It's a draw!";
   else if (G.mode === 'cpu') title = a > b ? '🏆 YOU WIN!' : '😅 The computer wins!';
+  if (G.mode === 'cpu' && a > b) WynnBoard.submit('goal-rush', a - b);
   else title = `🏆 ${(a > b ? p1 : p2).name} wins!`;
   document.getElementById('resTitle').textContent = title;
   document.getElementById('resScore').innerHTML =

@@ -587,12 +587,14 @@ function endMatch() {
     return;
   }
   if (!alive(left)) {
+    WynnBoard.submit("wobblebow", duel);
     showResult("KNOCKED", "OUT", `${FOES[duel].name} knocked you over in duel ${duel + 1} of ${FOES.length}. Your best run: ${best} duel${best === 1 ? "" : "s"} won.`, "Try again");
     return;
   }
   duel++;
   if (duel > best) { best = duel; writeBest(best); }
   if (duel >= FOES.length) {
+    WynnBoard.submit("wobblebow", duel);
     showResult("GOLDEN", "BOW", "You beat all 8 rivals, even the Grand Wobbler! You are the floppiest archer in the land.", "New run");
     return;
   }

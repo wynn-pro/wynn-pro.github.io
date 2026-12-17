@@ -117,6 +117,29 @@
     .pop img { display: block; width: 100%; aspect-ratio: 312 / 255; object-fit: cover; }
     .pop span { display: block; padding: 8px 6px; }
 
+    /* ---------- Leaderboards: top 3 of every game, from images/leaderboard.js ---------- */
+    .leaders { padding: 22px 0 0; scroll-margin-top: 90px; }
+    .leaders h2 { font-size: clamp(1.7rem, 3.4vw, 3.2rem); font-weight: 800; margin-bottom: 2px; padding-left: 4px; }
+    .lb-note { padding-left: 4px; margin-bottom: 8px; opacity: 0.7; font-weight: 600; }
+    .lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .lb-card {
+      display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: var(--white);
+      border: 2px solid #eadfd3; box-shadow: 0 3px 0 #eadfd3; color: var(--ink);
+    }
+    .lb-game { font: 800 1.1rem/1.2 'Baloo 2', 'Noto Sans Thai', sans-serif; color: var(--ink); text-decoration: none; }
+    .lb-game:hover { text-decoration: underline; }
+    .lb-card ol { list-style: none; margin: 0; padding: 0; flex: 1; }
+    .lb-card li { display: flex; gap: 8px; padding: 3px 6px; border-radius: 8px; }
+    .lb-card li:nth-child(odd) { background: #f6efe6; }
+    .lb-card li .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-card li b { font-variant-numeric: tabular-nums; }
+    .lb-empty { flex: 1; opacity: 0.6; font-weight: 600; }
+    .lb-btn {
+      align-self: flex-start; font: 700 0.95rem 'Baloo 2', sans-serif; padding: 3px 12px; border-radius: 999px; cursor: pointer;
+      border: 2px solid var(--ink); background: var(--yellow); color: var(--ink);
+    }
+    .lb-more { display: block; margin: 12px auto 0; font-size: 1.05rem; padding: 6px 20px; background: var(--white); }
+
     /* ---------- All games: one big grid of small tiles ---------- */
     .all-games { padding: 22px 0 0; }
     .all-games h2 { font-size: clamp(1.7rem, 3.4vw, 3.2rem); font-weight: 800; margin-bottom: 6px; padding-left: 4px; }
@@ -137,7 +160,7 @@
     }
 
     /* Searching or picking a category shows only the matching games */
-    body.filtering .hero, body.filtering .popular, body.filtering #about, body.filtering #mission { display: none; }
+    body.filtering .hero, body.filtering .popular, body.filtering .leaders, body.filtering #about, body.filtering #mission { display: none; }
 
     /* ---------- Sections ---------- */
     section { padding: 70px 24px; }
@@ -529,6 +552,9 @@
       <button type="button" class="side-btn" data-cat="two" aria-pressed="false">
         <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="11" cy="9" r="5"/><circle cx="23" cy="11" r="4"/><path d="M2 27c0-14 18-14 18 0zm19 0c0-5-1-8-3-10 6-3 12 1 12 10z"/></g></svg><span class="side-label">Two Players</span>
       </button>
+      <button type="button" class="side-btn" id="leadersBtn">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 7H5c0 5 2 7 5 7m12-7h5c0 5-2 7-5 7M16 18v5m-6 5h12l-1-5H11z"/></svg><span class="side-label">Top Scores</span>
+      </button>
       <div class="side-extra">
         <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">🌐 ไทย</button>
         <div class="online" id="online" role="status" aria-live="polite" title="Players on the site right now">
@@ -554,6 +580,13 @@
           <a class="pop" href="cloud-racers-web/index.html"><img src="images/patch/cloud-racers.jpg" alt=""><span>Cloud Racers</span></a>
           <a class="pop" href="pet-pals-web/index.html"><img src="images/patch/pet-pals.jpg" alt=""><span>Pet Pals</span></a>
         </div>
+      </div>
+
+      <div class="leaders" id="leaders">
+        <h2>🏆 Leaderboards</h2>
+        <p class="lb-note" id="lbNote">Loading scores…</p>
+        <div class="lb-grid" id="lbGrid"></div>
+        <button type="button" class="lb-btn lb-more" id="lbMore" hidden>Show every leaderboard</button>
       </div>
 
       <div class="all-games">
@@ -3289,11 +3322,82 @@
     })();
   </script>
 
+  <script src="images/leaderboard.js"></script>
+  <script>
+    // Leaderboards: the top 3 of every game. Games with scores come first.
+    (function () {
+      const grid = document.getElementById('lbGrid');
+      const note = document.getElementById('lbNote');
+      const more = document.getElementById('lbMore');
+      const SHOW = 8;
+      const W = window.WynnBoard;
+
+      document.getElementById('leadersBtn').addEventListener('click', () => {
+        if (document.body.classList.contains('filtering')) document.querySelector('[data-cat="home"]').click();
+        document.getElementById('leaders').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      async function load() {
+        const { lists, online } = await W.topAll(3);
+        const ids = Object.keys(W.GAMES).filter((id) => W.info(id).folder);
+        ids.sort((a, b) => (lists[b] ? 1 : 0) - (lists[a] ? 1 : 0));   // stable: keeps the list order otherwise
+        grid.replaceChildren();
+        ids.forEach((id, i) => {
+          const g = W.info(id);
+          const rows = lists[id] || [];
+          const card = document.createElement('div');
+          card.className = 'lb-card';
+          card.hidden = i >= SHOW;
+          const link = document.createElement('a');
+          link.className = 'lb-game';
+          link.href = g.folder + '/index.html';
+          link.textContent = g.emoji + ' ' + g.title;
+          card.appendChild(link);
+          if (rows.length) {
+            const ol = document.createElement('ol');
+            rows.forEach((r, n) => {
+              const li = document.createElement('li');
+              const name = document.createElement('span');
+              name.className = 'n';
+              name.textContent = ['🥇', '🥈', '🥉'][n] + ' ' + r.name;   // textContent, so a name can't break the page
+              const pts = document.createElement('b');
+              pts.textContent = W.format(r.score, g.unit);
+              li.append(name, pts);
+              ol.appendChild(li);
+            });
+            card.appendChild(ol);
+          } else {
+            const p = document.createElement('p');
+            p.className = 'lb-empty';
+            p.textContent = 'No scores yet. Be the first!';
+            card.appendChild(p);
+          }
+          const all = document.createElement('button');
+          all.type = 'button';
+          all.className = 'lb-btn';
+          all.textContent = 'See top 10';
+          all.addEventListener('click', () => W.show(id));
+          card.appendChild(all);
+          grid.appendChild(card);
+        });
+        more.hidden = ids.length <= SHOW;
+        note.textContent = online ? 'Play a game and save your score to get on the board!'
+          : 'Offline: showing scores from this computer.';
+      }
+      more.addEventListener('click', () => {
+        grid.querySelectorAll('.lb-card[hidden]').forEach((c) => (c.hidden = false));
+        more.hidden = true;
+      });
+      load();
+    })();
+  </script>
+
   <script>
     // Language switch (English <-> Thai). Original English HTML is kept in data-en.
     const TH = {
       'Home': 'หน้าแรก', 'New Games': 'เกมใหม่', 'Puzzle': 'ปริศนา', 'Racing': 'แข่งรถ', 'Adventure': 'ผจญภัย', 'Two Players': 'สองผู้เล่น',
       'Favourites': 'เกมโปรด', 'Ready, set, play!': 'พร้อม ระวัง เล่น!', 'Play now': 'เล่นเลย', 'Popular games': 'เกมยอดนิยม', 'All games': 'เกมทั้งหมด',
+      'Top Scores': 'อันดับ', '🏆 Leaderboards': '🏆 อันดับผู้เล่น',
       '🆕 New Games': '🆕 เกมใหม่', 'Fresh out of Wynn Studio.': 'เกมใหม่สดๆ จาก Wynn Studio',
       "The Hero's Story": 'เรื่องราวของฮีโร่', 'Every legend has a beginning.': 'ทุกตำนานมีจุดเริ่มต้น',
       'I am Wynn.': 'ฉันคือวินน์',
@@ -3330,7 +3434,7 @@
       return null;
     }
     const targets = document.querySelectorAll(
-      '.side-label, .fav-label, .hero h1, .hero .btn, .popular h2, .all-games h2 > .t, .section-title, .section-sub, .about-text h3, .about-text p, ' +
+      '.side-label, .fav-label, .hero h1, .hero .btn, .popular h2, .leaders h2, .all-games h2 > .t, .section-title, .section-sub, .about-text h3, .about-text p, ' +
       '.about-text .chip, .stat, footer p');
     function setLang(lang) {
       targets.forEach((el) => {

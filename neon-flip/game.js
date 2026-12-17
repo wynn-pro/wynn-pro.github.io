@@ -1685,6 +1685,7 @@ function makesLeaderboard(points) {
 
 async function addToLeaderboard(name, result) {
   lastEntry = { name, ...result };
+  WynnBoard.record("neon-flip", name, result.score);   // the Wynn Studio home page board too
   saveLocalScore(lastEntry);
   try {
     localStorage.setItem("neonFlipName", name);   // fill it in for next time

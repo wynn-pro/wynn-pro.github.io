@@ -32,6 +32,7 @@
   .hidden { display:none; }
   a.home { display:inline-block; margin-top:16px; color:var(--muted); }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div class="card">
@@ -172,6 +173,7 @@ function finish() {
   try { if (score > getBest(level)) localStorage.setItem(bestKey(level), score); } catch {}
   show("done");
   speak("You scored " + score + " out of 10", 1);
+  WynnBoard.submit('spelling-test', score);
 }
 
 document.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => start(b.dataset.lvl));

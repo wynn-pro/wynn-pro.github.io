@@ -54,6 +54,7 @@ canvas{background:#2e3a24;touch-action:none;display:block;border:1px solid #000;
 #modal li{margin:5px 0}
 .lbr{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid #2a3322;font-size:14px}.lbr b{color:var(--gold)}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 
@@ -567,6 +568,7 @@ function leaveGame(){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function showEnd(m){
  if(scr!=='sGame')return;
+ WynnBoard.submit('bastion-ops',m.sc);
  const win=!!m.win,s=S(),mine=(m.res||[])[me]||{k:0,b:0};
  const coins=Math.round(m.w*4+mine.k/8+(win?100:0)),xp=m.w*10+mine.k;
  prof.coins+=coins;prof.xp+=xp;fixQ();const q=prof.q.p;q.k+=mine.k;q.b+=mine.b;q.w=Math.max(q.w,m.w);q.bs+=m.boss||0;if(win)q.win++;

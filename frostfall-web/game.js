@@ -642,6 +642,7 @@ function gameOver(won, message) {
     if (reached > bestDay()) localStorage.setItem(BEST_KEY, String(reached));
   } catch (e) { /* storage blocked */ }
   if (won) sfx.dawn(); else sfx.death();
+  WynnBoard.submit("frostfall", reached);
   showTitle(won ? "YOU SURVIVED!" : "FROZEN OUT", message,
     `Days survived: ${reached} · Survivors: ${state.people.length} · Lost: ${state.stats.deaths} · Wolves beaten: ${state.stats.wolves}`);
 }

@@ -65,6 +65,7 @@ input[type=text],select{background:#192218;border:2px solid #53684b;color:#fff;b
 #joy i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.35)}
 #toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:8px 16px;border-radius:10px;font-weight:700;z-index:20;display:none;pointer-events:none}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -657,6 +658,7 @@ function finishGame(m){
  if(screen!=='game'||!S)return;playing=false;const win=!!m.win,w=m.w|0,st=clamp(m.st|0,0,3),mapN=S.map;
  const gain=(win?w:Math.max(0,w-1))+(win?st*4:0);SV.rp+=gain;
  if(win){SV.stars[mapN]=Math.max(SV.stars[mapN]|0,st);SV.un=Math.max(SV.un,Math.min(100,mapN+1))}save();
+ if(win)WynnBoard.submit('deadzone',SV.stars.reduce((a,b)=>a+(b|0),0));
  $('#endT').textContent=win?t('victory'):t('defeat');$('#endStars').textContent=win?'★'.repeat(st)+'☆'.repeat(3-st):'💀';
  $('#endInfo').innerHTML=`${t('map')} ${mapN} · ${t('wave')} ${w}/${WAVES}<br>${t('rpGain')}: +${gain}`;
  const nb=$('#bEndNext');nb.style.display=V?'none':'';nb.textContent=win&&mapN<100?t('nextMap'):t('retry');nb.dataset.win=win?'1':'0';

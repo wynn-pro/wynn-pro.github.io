@@ -11,6 +11,7 @@
   #back { position: fixed; top: 10px; left: 10px; background: #fff; color: #5b3ea8; text-decoration: none; font-weight: bold; padding: 6px 12px; border-radius: 20px; border: 3px solid #5b3ea8; z-index: 5; }
   #lang { position: fixed; top: 10px; left: 90px; background: #fff; color: #5b3ea8; font: bold 14px 'Noto Sans Thai', 'Trebuchet MS', sans-serif; padding: 6px 12px; border-radius: 20px; border: 3px solid #5b3ea8; z-index: 5; cursor: pointer; }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <a id="back" href="../index.html">← Home</a>
@@ -237,6 +238,7 @@
     spawn(car.x, car.y, '#ff5d8f', 20, 160);
     if (lives <= 0) {
       state = 'over'; sOver();
+      WynnBoard.submit('follow-the-line', score);
       if (score > best) { best = score; try { localStorage.setItem('follow-the-line-best-' + diff, String(best)); } catch (e) {} }
       return;
     }

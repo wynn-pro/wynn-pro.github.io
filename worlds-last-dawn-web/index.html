@@ -68,6 +68,7 @@ button.b:disabled{opacity:.45;cursor:not-allowed}
 .it:hover{border-color:var(--ac)}.it.dis{opacity:.4;cursor:not-allowed}.it b{color:#ffd24a;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #ffffff18}th{color:var(--ac2)}tr.me td{background:#ff9a3c22}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <canvas id="cv" width="640" height="360"></canvas>
@@ -507,6 +508,7 @@ function onEvents(evs){
 function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
 function scoreRows(){return [...ROS.entries()].sort((a,b)=>b[1].score-a[1].score)}
 function showEnd(o){
+  const meRow=ROS.get(myId);if(meRow)WynnBoard.submit('worlds-last-dawn',meRow.score);
   exitLock();$('#shop').classList.remove('on');$('#score').classList.remove('on');
   $('#endT').textContent=o.win?tr('win'):tr('lose');$('#endT').style.color=o.win?'#ffd27a':'#e0483c';
   $('#endP').textContent=o.win?tr('wintxt'):tr('losetxt',o.wave);

@@ -382,6 +382,7 @@ function castleFalls() {
 function showOver() {
   game.state = "over";
   if (game.mode === "endless") {
+    WynnBoard.submit("frostspire", game.waveNo);
     const best = save.best[save.diff] || 0;
     $("over-text").innerHTML = `Your castle survived <b>${game.waveNo} wave${game.waveNo === 1 ? "" : "s"}</b>.
       Your best on ${save.diff} is <b>${best}</b>.`;

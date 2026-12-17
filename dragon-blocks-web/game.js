@@ -616,6 +616,7 @@ function win() {
     `You found all ${crystals.length} Dragon Crystals in ${mins} min ${secs} sec. The egg cracks open... a baby dragon is born!`;
   if (document.pointerLockElement) document.exitPointerLock();
   showScreen("win-screen");
+  WynnBoard.submit("dragon-blocks", playTime * 1000);
 }
 
 // ---------- 9. sound ----------

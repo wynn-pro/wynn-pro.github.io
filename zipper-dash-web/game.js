@@ -840,6 +840,7 @@ function finishLevel() {
     $("end-text").innerHTML = `Zipper beat all 4 zone bosses and is the new <b>Champion of the Dash!</b><br>${lines}`;
     showScreen("end-screen");
     sfx.win();
+    WynnBoard.submit("zipper-dash", game.score);
   } else {
     game.state = "clear";
     $("clear-title").innerHTML = level.isBoss ? "ZONE <span>CLEAR!</span>" : "ACT <span>CLEAR!</span>";

@@ -38,6 +38,7 @@
   #bJump { right:24px; bottom:30px; background:rgba(255,77,94,.85); }
   #bDash { right:120px; bottom:20px; width:68px; height:68px; background:rgba(40,60,110,.85); font-size:15px; }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div id="hud" class="hidden">
@@ -761,6 +762,7 @@ function winGame() {
   beep(523, 0.15, 'triangle'); setTimeout(() => beep(659, 0.15, 'triangle'), 150);
   setTimeout(() => beep(784, 0.15, 'triangle'), 300); setTimeout(() => beep(1046, 0.4, 'triangle'), 450);
   const best = getBest();
+  WynnBoard.submit('ninja-sky-obby', time * 1000);
   let note;
   if (!best || time < best) { try { localStorage.setItem('ninjaSkyBest', time.toFixed(1)); } catch (e) {} note = '🌟 NEW BEST TIME! 🌟'; }
   else note = `🏅 Best time: ${best.toFixed(1)}s`;

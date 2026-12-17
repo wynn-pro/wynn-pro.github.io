@@ -1063,6 +1063,7 @@ function finishLevel() {
     $("end-text").innerHTML = `Pip rang all <b>20 Sun Bells</b> and the sun is shining again!<br>Final score: <b>${game.score}</b>. You collected <b>${game.coins}</b> coins.`;
     showScreen("end-screen");
     sfx.win();
+    WynnBoard.submit("pip-quest", game.score);
     return;
   }
   game.state = "clear";

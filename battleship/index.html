@@ -150,6 +150,7 @@ h2{margin:6px 0 12px;font-size:1.5rem}
 .rw{display:flex;justify-content:space-between;gap:20px;font-weight:800;padding:3px 0;border-bottom:2px dashed #cfe6f5}
 @media (max-width:640px){.lbl{min-width:100%}.tray{max-width:none;width:100%;flex-direction:row;flex-wrap:wrap}.ts{flex:1 1 140px}}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div id="bar">
@@ -1017,6 +1018,7 @@ async function endBattle(winner){
     rows=`<div class="rw"><span>${t('rw_hits')}</span><span>${me.hits} / ${G.players[1].hits}</span></div>`;
   }
   S.coins+=coins;st.earned+=coins;checkAch();save();
+  if(ai)WynnBoard.submit('battleship',coins);
   (won||!ai)?sfx.win():sfx.lose();
   const title=ai?(won?'🏆 '+t('win_t'):'🌊 '+t('lose_t')):'🏆 '+t('pvp_win',{name:winner.name});
   await sleep(500);

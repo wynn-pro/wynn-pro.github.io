@@ -451,6 +451,7 @@ function finishPot() {
   saveGame();
   if (coins) sfx.coin();
   showResult({ sh, gl, fs, stars, coins, passed, isFinal, tips: tipsFor(pot, order, sh, fs) });
+  if (passed) WynnBoard.submit("pottery-master", totalStars());
 }
 
 // ---------- 11. sparkles, splashes and bits of clay ----------

@@ -416,6 +416,7 @@ function win() {
     "You built the <b>Great Lighthouse</b> on day <b>" + day + "</b> with <b>" + S.pop + "</b> islanders. Ships from all over the sea can find your island now!";
   setMode("won");
   updateHud(true);
+  WynnBoard.submit("island-builder", day);
   save();
 }
 

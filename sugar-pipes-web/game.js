@@ -487,6 +487,7 @@ function earnStars(stars) {
   if (newBest) save.best[i] = Math.round(time * 10) / 10;
   save.unlocked = Math.max(save.unlocked, Math.min(i + 1, LEVELS.length - 1));
   writeSave();
+  WynnBoard.submit("sugar-pipes", save.stars.reduce((a, b) => a + (b || 0), 0));
   return { time, newBest };
 }
 

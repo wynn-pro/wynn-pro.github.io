@@ -519,6 +519,7 @@ function winGame() {
   S.earned += CORE_PRIZE;
   S.won = true;
   saveGame();
+  WynnBoard.submit("pickaxe-miner", S.earned);
   $("end-text").innerHTML = `You dug all the way to the <b>Heart of the Mountain</b> and got a <b>$${CORE_PRIZE}</b>` +
     ` reward! You've earned <b>$${S.earned}</b> in all. Keep mining as long as you like.`;
   setMode("win");

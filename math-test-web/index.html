@@ -33,6 +33,7 @@
   .hidden { display:none; }
   a { color:var(--muted); }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div class="card">
@@ -155,6 +156,7 @@ function finish() {
   $("review").innerHTML = results.map(r =>
     `<li class="${r.ok ? "ok" : "x"}">${r.ok ? "✅" : "❌"} ${r.q} = ${r.ans}${r.ok ? "" : ` <small>(you: ${r.got ?? "no answer"})</small>`}</li>`).join("");
   try { const b = +localStorage.getItem(bestKey()) || 0; if (score > b) localStorage.setItem(bestKey(), score); } catch {}
+  WynnBoard.submit('math-test', score);
 }
 
 $("goBtn").onclick = start;

@@ -34,7 +34,8 @@ select{font:inherit;padding:6px;border-radius:8px}
 .perk b{font-size:34px;display:block}
 table{border-collapse:collapse}td,th{padding:4px 10px}
 #perk,#end{z-index:8}#ui{z-index:7}
-</style></head><body>
+</style>  <script src="../images/leaderboard.js"></script>
+</head><body>
 <div id="rot"></div>
 <div id="wrap"><div id="stage">
 <canvas id="cv" width="960" height="600"></canvas>
@@ -323,7 +324,7 @@ function finishRun(){if(finished)return;finished=true;playing=false;$('spells').
  let gems=0,html='';const pv=G.mode==='pvp';
  if(pv){const won=G.winner===me;gems=won?3:1;S.gems+=gems;html=`<h1>${won?'🏆 '+T('win'):'💀 '+T('lose')}</h1>`}
  else{const d=DIFF[G.diff];gems=Math.floor(G.score/250*d.gem);const nb=G.score>S.best[G.diff];if(nb)S.best[G.diff]=G.score;S.gems+=gems;S.kills+=G.kills;
-  addBoard({n:name||'Hero',score:G.score,diff:G.diff,wave:G.wave});
+  addBoard({n:name||'Hero',score:G.score,diff:G.diff,wave:G.wave});WynnBoard.submit('realm-mage',G.score);
   html=`<h1>${T('over')}</h1><div class="card">${T('wave')} ${G.wave} · ${T('kills')} ${G.kills}<br><b style="font-size:28px">${T('score')}: ${G.score}</b>${nb?`<br>🎉 ${T('newbest')}`:''}</div>`}
  persist();
  html+=`<div class="card">💎 +${gems}</div><div class="row">`+((!isHost&&!isGuest)?`<button class="btn" onclick="startSolo()">${T('retry')}</button>`:'')+`<button class="btn" onclick="toMenu()">${T('menu')}</button></div>`;

@@ -387,6 +387,7 @@ function finishLevel() {
   save.stars[game.level] = Math.max(old, stars);
   save.score += points;
   writeSave();
+  WynnBoard.submit("cosmo-crates", save.score);
 
   game.state = "clear";
   $("clear-stars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);

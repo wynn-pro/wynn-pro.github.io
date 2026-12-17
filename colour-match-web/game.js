@@ -479,6 +479,7 @@ function skipRush() {
 }
 function endRush() {
   stopRush();
+  WynnBoard.submit("colour-match", rush.score);
   const best = rush.score > save.bestRush;
   if (best) {
     save.bestRush = rush.score;

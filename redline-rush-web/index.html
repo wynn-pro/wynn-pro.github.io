@@ -60,6 +60,7 @@
       border: 2px solid rgba(255,255,255,.4); background: rgba(30,36,56,.55); color: #fff; font-size: 1.1rem; }
     .back { position: fixed; left: 12px; top: 8px; color: #9ab; font-size: .9rem; text-decoration: none; z-index: 5; }
   </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
   <canvas id="view" aria-label="The race track"></canvas>
@@ -801,6 +802,7 @@ function finishRace(r) {
   const nm = r.trk.spec.name;
   if (p.bestLap && (!save.best[nm] || p.bestLap < save.best[nm])) save.best[nm] = p.bestLap;
   persist();
+  if (p.bestLap) WynnBoard.submit('redline-rush-' + nm.toLowerCase().replace(/[^a-z0-9]+/g, '-'), p.bestLap * 1000);
   const rows = r.cars.slice().sort((a, b) => r.rankOf(a) - r.rankOf(b)).map((c) => `<tr class="${c.isPlayer ? 'me' : ''}"><td>${r.rankOf(c)}</td><td>${c.name}</td><td>${c.spec.name}</td><td style="text-align:right">${c.finished ? fmtTime(c.finTime) : 'racing'}</td></tr>`).join('');
   const suf = { 1: 'st', 2: 'nd', 3: 'rd' }[place] || 'th';
   $('#pauseBtn').classList.add('hidden'); $('#touch').classList.add('hidden');

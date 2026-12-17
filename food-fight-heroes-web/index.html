@@ -120,6 +120,7 @@ input[type=text],textarea{border:3px solid var(--line);border-radius:12px;paddin
 @keyframes banner{0%{opacity:0;transform:scale(2.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.9)}}
 @media(prefers-reduced-motion:reduce){.sprite .em,.hero-row span,.sprite .pet{animation:none!important}}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div id="app">
@@ -554,7 +555,7 @@ function renderOverlay(){
  else if(s.phase==='end'){let win,title;
   if(s.res==='pvp'){win=s.winner===myId;title=t(win?'youWin':'youLose')}else{win=s.res==='clear';title=t(win?'allClear':'gameOver')}
   html='<div class="em">'+(win?'🏆':'💀')+'</div><h2>'+title+'</h2><p style="font-weight:800">'+t('earned',{n:earnedStage})+' 🪙</p><div class="menu"><button class="btn gold" id="oShop">'+t('shop')+'</button><button class="btn red" id="oMenu">'+t('toMenu')+'</button></div>';
-  const key=String(s.stage)+s.res+s.winner;if(o.dataset.end!==key){o.dataset.end=key;Snd.play(win?'win':'lose')}}
+  const key=String(s.stage)+s.res+s.winner;if(o.dataset.end!==key){o.dataset.end=key;Snd.play(win?'win':'lose');if(s.res!=='pvp')WynnBoard.submit('food-fight-heroes',s.stage)}}
  else{if(o.dataset.k==='b'){o.hidden=true;o.dataset.k=''}return}
  o.dataset.k='b';$('#ovBox').innerHTML=html;o.hidden=false;
  const q=id=>$('#ovBox '+id);

@@ -76,6 +76,7 @@ td:nth-child(2){text-align:left}tr.me td{color:#ffd54f;font-weight:800}
 @media (max-width:640px){#mini{width:100px;height:100px}#plist{width:128px}.pill{font-size:13px;padding:3px 7px}.card{min-width:78px}}
 @media (max-height:520px){.scr{justify-content:flex-start}h1{font-size:44px}}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -1040,6 +1041,7 @@ $('#bHome').onclick=()=>{if(!V||!RN)return;const h=RN.L.hq[V.me];CAM.tfx=h.x*.78
 function showEnd(msg){
  if(!V||V.over)return;V.over=true;if(G)clearInterval(G.timer);
  const me=V.me,r=msg.res[me]||{p:9,k:0,l:0},win=r.p===1;
+ WynnBoard.submit('iron-front',r.k);
  const et=$('#endTitle');et.textContent=t(win?'victory':'defeat');et.style.color=win?'#ffd54f':'#ff6b5e';
  const tb=$('#endTable');tb.innerHTML='<tr><th>'+t('place')+'</th><th></th><th>'+t('kills')+'</th><th>☠</th></tr>';
  msg.res.map((x,i)=>({...x,i})).sort((a,b)=>a.p-b.p).forEach(x=>{const tr=document.createElement('tr');if(x.i===me)tr.className='me';

@@ -49,7 +49,10 @@ run({
           while (blocks[blocks.length - 1].n < score + 6) addBlock();
         }
       }
-      if (jelly.y > H + 60) end('Splash!', `Blocks ${score} · Best ${best('jellyJumpBest', score)}`);
+      if (jelly.y > H + 60) {
+        end('Splash!', `Blocks ${score} · Best ${best('jellyJumpBest', score)}`);
+        WynnBoard.submit('jelly-jump', score);
+      }
     }
     camera += (jelly.x - 180 - camera) * Math.min(1, dt * 5);
   },

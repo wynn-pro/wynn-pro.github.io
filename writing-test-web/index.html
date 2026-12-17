@@ -181,6 +181,7 @@
   }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; } }
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1257,6 +1258,7 @@ $("lbSave").onclick = async () => {
   save.lbName = name; persist();
   entry.name = name;
   $("lbForm").classList.add("hidden");
+  WynnBoard.record('writing-test', name, entry.score);   // the Wynn Studio home page board too
   const local = lbSort(lbLocal().concat(entry)).slice(0, 200);
   try { localStorage.setItem(LB_KEY, JSON.stringify(local)); } catch (e) {}
   if (LB_PATH) {

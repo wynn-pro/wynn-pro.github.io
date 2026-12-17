@@ -55,6 +55,7 @@ input,select{background:#0a2230;border:1px solid var(--line);border-radius:8px;p
 #modal li{margin:5px 0}
 .lbr{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid #1f4a5f;font-size:14px}.lbr b{color:var(--gold)}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 
@@ -610,6 +611,7 @@ function leaveGame(){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function showEnd(m){
  if(scr!=='sGame')return;
+ WynnBoard.submit('buccaneer-bay',m.sunk);
  const win=!!m.win,df=G?G.diff:0,isBot=G?G.bot:false,st=prof.st;
  const coins=20+(win?80:0)+Math.floor(m.sunk/10)+(win&&isBot?df*15:0),xp=(win?120:40)+m.sunk;
  prof.coins+=coins;prof.xp+=xp;fixQ();const q=prof.q.p;q.k+=m.sunk;q.b+=m.built;q.n+=m.sent;

@@ -50,7 +50,10 @@ const game = {
 
     if (left > 0) return;
     const [a, b] = pets;
-    if (!b) end('Yummy! 🐶', `Treats ${a.score} · Best ${best('petPalsBest', a.score)}`);
+    if (!b) {
+      end('Yummy! 🐶', `Treats ${a.score} · Best ${best('petPalsBest', a.score)}`);
+      WynnBoard.submit('pet-pals', a.score);
+    }
     else {
       const title = a.score === b.score ? "It's a tie! 🤝" : `${a.score > b.score ? a.name : b.name} wins! 🏆`;
       end(title, `🐶 ${a.score}  ·  🐱 ${b.score}`);

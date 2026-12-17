@@ -35,6 +35,7 @@
   .shopItem{display:flex;align-items:center;justify-content:space-between;width:460px;max-width:90vw;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 14px;margin:5px}
   .shopItem button{font-size:16px;padding:8px 16px}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div id="hud" class="hidden">
@@ -356,6 +357,7 @@ function win(){
   S.won=true;save();game.running=false;document.exitPointerLock();sfx.yay();setTimeout(sfx.yay,500);
   $('endP').innerHTML=`You survived all 99 nights and beat the Giant Slime King!<br>Friends rescued: ${S.friends.filter(Boolean).length}/4 · Gems: 💎 ${S.gems}`;
   $('end').classList.remove('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');
+  WynnBoard.submit('99-nights',S.gems);
 }
 
 // ---------- CRITTERS ----------

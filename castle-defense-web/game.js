@@ -2820,6 +2820,7 @@ function makesLeaderboard(points) {
 
 async function addToLeaderboard(name, result) {
   lastEntry = { name, ...result };
+  WynnBoard.record("castle-defense", name, result.score);   // the Wynn Studio home page board too
   saveLocalScore(lastEntry);
   try {
     localStorage.setItem("castleDefenseName", name);   // fill it in for next time

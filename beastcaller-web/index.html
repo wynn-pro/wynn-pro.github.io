@@ -59,7 +59,8 @@ select{width:auto;padding:6px}
 #dead.on{display:flex}
 @media (max-width:520px){.sb{width:62px;padding:4px 2px}.sb small{font-size:10px}.sb .e{font-size:24px}.sb .c{font-size:12px}#sumbar{gap:5px}#hpw{width:150px}}
 @media (max-height:560px){.sb{width:70px;padding:3px}.sb .e{font-size:22px}#mini{width:84px;height:84px}#hint{bottom:90px}}
-</style></head><body>
+</style>  <script src="../images/leaderboard.js"></script>
+</head><body>
 <canvas id="gl"></canvas>
 
 <div id="hud">
@@ -558,7 +559,7 @@ function awardIfNeeded(){
  qadd('play');qadd('kills',kills);if(place<=5)qadd('top5');if(win)qadd('win');
  qadd('sum',matchStats.sum);qadd('dragon',matchStats.dragon);qadd('bear',matchStats.bear);
  awarded={coins,place,kills,win,score}}
-function showResult(){awardIfNeeded();const a=awarded;if(!a)return;
+function showResult(){awardIfNeeded();const a=awarded;if(!a)return;WynnBoard.submit('beastcaller',a.score);
  $('#dead').classList.remove('on');$('#hud').classList.remove('on');
  $('#rTitle').textContent=a.win?t('victory'):t('gameOver');$('#rPlace').textContent=t('place')+' #'+a.place;
  $('#rBox').innerHTML=`${t('kills')}: <b>${a.kills}</b> · ${t('score')}: <b>${a.score}</b><br>${t('coinsE')}: <b class="coin">🪙 +${a.coins}</b>`;

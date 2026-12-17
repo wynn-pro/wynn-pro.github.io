@@ -62,6 +62,7 @@ select{font:inherit;font-weight:700;border-radius:12px;border:3px solid #e6dcff;
 .big{font-size:40px;font-weight:900;text-align:center;margin:6px 0}
 table{width:100%;border-collapse:collapse;margin:8px 0}td{padding:5px 4px;font-weight:800;border-bottom:2px solid #f0eaff}td:last-child{text-align:right}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div id="app">
@@ -668,6 +669,7 @@ window.addEventListener('keydown',e=>{if(screen!=='sGame')return;if(e.key==='Esc
 function showEnd(msg){
  if(!V)return;V.over=true;
  const me=V.me,win=msg.win,st=msg.st,won=win===me;
+ if(st[me])WynnBoard.submit('rune-realms',st[me][0]);
  $('#endTitle').textContent=won?'🏆 '+t('win'):(st[me][2]?t('wonBy',{n:win>=0?V.pl[win].name:'-'}):'💔 '+t('lose'));
  const order=V.pl.map((p,i)=>i).sort((a,b)=>(b===win)-(a===win)||st[b][0]-st[a][0]);
  $('#endTbl').innerHTML=order.map(i=>`<tr><td style="color:${COLORS[i]}">${AVS[V.pl[i].av]||'🙂'} ${esc(V.pl[i].name)}${i===me?' ⭐':''}</td><td>${i===win?'🏆':st[i][2]?'':'💀'}</td><td>${t('tiles')} ${Math.round(st[i][0]/V.walk*100)}% · ⚔️${st[i][1]}</td></tr>`).join('');

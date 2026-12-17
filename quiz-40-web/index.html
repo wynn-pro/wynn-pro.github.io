@@ -27,6 +27,7 @@
   .timer{color:#e03b3b}
   .hidden{display:none}
 </style>
+  <script src="../images/leaderboard.js"></script>
 </head>
 <body>
 <div class="top"><a href="../index.html">← Home</a><button id="lang" type="button">🌐 ไทย</button></div>
@@ -120,7 +121,7 @@
     card.querySelector('.meta span:last-child').textContent=`${t().score}: ${score}`;
     const n=document.getElementById('nx');
     n.innerHTML=`<button class="btn" id="n">${i===39?t().finish:t().next}</button>`;
-    document.getElementById('n').onclick=()=>{ i++; i<40?show():end(); };
+    document.getElementById('n').onclick=()=>{ i++; if(i<40) show(); else { end(); WynnBoard.submit('quiz-40', score); } };
     document.getElementById('n').focus();
   }
   function end(){
